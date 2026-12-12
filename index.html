@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mali SOS</title>
+<meta name="claude:search" content="Mali SOS is a premium emergency and danger-reporting page for Mali. Visitors tap a type of danger to reach the right service (Protection civile, police, gendarmerie, national guard), share their location with relatives by SMS, and save a personal profile. Available in French, English and Bambara; dark green, gold and red style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f2ea;--card:#fff;--tx:#1a1916;--mut:#6d665c;--bd:#e5ddcf;--red:#d6213b;--grn:#0f7a45;--gold:#c99a2e;--in:#faf7f1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1411;--card:#17201b;--tx:#f2efe8;--mut:#9aa69d;--bd:#26332b;--in:#101813}}
+:root[data-theme="dark"]{--bg:#0e1411;--card:#17201b;--tx:#f2efe8;--mut:#9aa69d;--bd:#26332b;--in:#101813}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{background:radial-gradient(120% 90% at 50% 0,#14633c 0,#0a2a1b 70%);color:#fff;padding:18px 18px 70px;position:relative}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#0f7a45 33%,#e8b923 33% 66%,#d6213b 66%)}
+.wrap{max-width:600px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:1.35rem;letter-spacing:.5px}.logo i{font-style:normal;color:#e8b923}
+select{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px}
+select option{color:#000}
+.hero p{margin:18px 0 0;color:#cfe5d8;max-width:30ch}
+.hero h1{margin:6px 0 0;font-size:1.7rem;line-height:1.15}
+main{max-width:600px;margin:-48px auto 0;padding:0 16px 30px;position:relative}
+.sos{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#e5324b,#b3132c);color:#fff;text-decoration:none;border-radius:22px;padding:18px;box-shadow:0 14px 30px rgba(214,33,59,.35)}
+.sos .ic{font-size:2rem;background:rgba(255,255,255,.18);border-radius:50%;width:62px;height:62px;display:grid;place-items:center;animation:p 2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+.sos b{font-size:1.2rem;display:block}.sos span{opacity:.9;font-size:.88rem}
+.sos em{margin-left:auto;font-style:normal;font-size:1.9rem;font-weight:800}
+h2{font-size:1.05rem;margin:26px 0 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.tile[aria-pressed=true]{border-color:var(--grn);box-shadow:0 0 0 2px var(--grn)}
+.tile .e{font-size:1.6rem}.tile b{font-size:.95rem}.tile small{color:var(--mut);font-size:.78rem}
+.panel{background:var(--card);border:1px solid var(--grn);border-radius:18px;padding:6px 14px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}
+.row:first-child{border-top:0}.row small{display:block;color:var(--mut);font-size:.78rem}
+.call{background:var(--grn);color:#fff;text-decoration:none;border-radius:12px;padding:10px 14px;font-weight:700;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+label{font-size:.78rem;color:var(--mut);display:block;margin-bottom:3px}
+input{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:10px;width:100%}
+button.b{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px;width:100%;margin-top:10px;color:#fff;background:var(--grn)}
+button.g{background:var(--gold);color:#1a1916}
+.ok{color:var(--grn);min-height:1.2em;margin:6px 0 0;font-size:.9rem}.note{font-size:.78rem;color:var(--mut)}
+h3{font-size:.95rem;margin:12px 0 6px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+<div class="top"><div class="logo">MALI <i>SOS</i></div><select id="lang" aria-label="Language"></select></div>
+<p data-t="tag"></p><h1 data-t="h1"></h1></div></div>
+<main>
+<a class="sos" href="tel:122"><div class="ic">🚨</div><div><b data-t="sos"></b><span data-t="sosSub"></span></div><em>122</em></a>
+
+<h2 data-t="what"></h2>
+<div class="tiles" id="tiles"></div>
+<div id="panel"></div>
+
+<h2 data-t="all"></h2>
+<div class="card" id="all" style="padding-top:2px;padding-bottom:2px"></div>
+
+<h2 data-t="alertT"></h2>
+<div class="card"><p class="note" style="margin-top:0" data-t="alertD"></p>
+<button class="b g" id="share" data-t="share"></button><p class="ok" id="ok2"></p></div>
+
+<h2 data-t="profile"></h2>
+<div class="card"><div class="grid">
+<div><label data-t="last"></label><input id="last" autocomplete="family-name"></div>
+<div><label data-t="first"></label><input id="first" autocomplete="given-name"></div>
+<div><label data-t="birth"></label><input id="birth" type="date"></div>
+<div><label data-t="town"></label><input id="town"></div>
+<div><label data-t="height"></label><input id="height" type="number" inputmode="numeric"></div>
+<div><label data-t="weight"></label><input id="weight" type="number" inputmode="numeric"></div>
+<div class="full"><h3 data-t="contacts"></h3></div>
+<div><label data-t="cname"></label><input id="c1n"></div><div><label data-t="cphone"></label><input id="c1p" type="tel" inputmode="tel"></div>
+<div><label data-t="cname"></label><input id="c2n"></div><div><label data-t="cphone"></label><input id="c2p" type="tel" inputmode="tel"></div>
+</div>
+<button class="b" id="save" data-t="save"></button><p class="ok" id="ok"></p>
+<div id="mine"></div><p class="note" data-t="privacy"></p></div>
+<p class="note" data-t="warn"></p>
+</main>
+<script>
+/* Langues : copier un bloc pour en ajouter une */
+const LANGS={
+fr:{name:"Français",tag:"Les secours du Mali, à portée de main.",h1:"Un danger ? Alertez vite.",sos:"Secours immédiat",sosSub:"Protection civile : accident, incendie, malaise",what:"Quel est le problème ?",all:"Tous les numéros d’urgence",alertT:"Prévenir mes proches",alertD:"Envoie votre position GPS et votre nom à vos contacts d’urgence par SMS.",share:"📍 Envoyer ma position",profile:"Mon profil",last:"Nom",first:"Prénom",birth:"Date de naissance",town:"Localité",height:"Taille (cm)",weight:"Poids (kg)",contacts:"Contacts d’urgence",cname:"Nom du contact",cphone:"Téléphone",save:"Enregistrer",saved:"Profil enregistré ✓",call:"Appeler",privacy:"Vos données restent uniquement sur cet appareil.",warn:"Utilisez ces numéros uniquement en cas de besoin réel. Les numéros peuvent évoluer : vérifiez-les auprès des autorités maliennes.",myc:"Vos contacts",noc:"Ajoutez d’abord un contact d’urgence dans votre profil.",nogeo:"Position indisponible. Autorisez la localisation.",msg:"URGENCE. J’ai besoin d’aide. Ma position :",
+ t:{med:["🩺","Urgence médicale","Malaise, blessé, accident"],fire:["🔥","Incendie / inondation","Feu, effondrement, secours"],att:["🛡️","Agression / vol","Violence, enfant en danger"],arm:["🔫","Armes / drogues","Signaler un trafic"],cri:["⚠️","Crise / attaque","Danger collectif"],oth:["📞","Autre danger","Police ou gendarmerie"]}},
+en:{name:"English",tag:"Mali’s emergency services, at your fingertips.",h1:"In danger? Alert fast.",sos:"Immediate rescue",sosSub:"Civil Protection: accident, fire, collapse",what:"What is happening?",all:"All emergency numbers",alertT:"Alert my loved ones",alertD:"Sends your GPS position and name to your emergency contacts by SMS.",share:"📍 Send my location",profile:"My profile",last:"Last name",first:"First name",birth:"Date of birth",town:"Locality",height:"Height (cm)",weight:"Weight (kg)",contacts:"Emergency contacts",cname:"Contact name",cphone:"Phone",save:"Save",saved:"Profile saved ✓",call:"Call",privacy:"Your data stays on this device only.",warn:"Use these numbers only for real needs. Numbers may change: check with Malian authorities.",myc:"Your contacts",noc:"First add an emergency contact in your profile.",nogeo:"Location unavailable. Please allow location access.",msg:"EMERGENCY. I need help. My location:",
+ t:{med:["🩺","Medical emergency","Faint, injury, accident"],fire:["🔥","Fire / flood","Fire, collapse, rescue"],att:["🛡️","Assault / theft","Violence, child in danger"],arm:["🔫","Weapons / drugs","Report trafficking"],cri:["⚠️","Crisis / attack","Danger to many"],oth:["📞","Other danger","Police or gendarmerie"]}},
+bm:{name:"Bamanankan",tag:"Mali dɛmɛ, i bolo la.",h1:"Danaya bɛ yen wa? Wele joona.",sos:"Dɛmɛ joona",sosSub:"Protection civile: kasaara, tasuma",what:"Mun bɛ kɛ?",all:"Dɛmɛ nɔmɔrɔ bɛɛ",alertT:"I ka mɔgɔw lasɔmi",alertD:"A bɛ i ka yɔrɔ ni i tɔgɔ ci i ka mɔgɔ kɛlenw ma SMS fɛ.",share:"📍 Ne ka yɔrɔ ci",profile:"Ne ka kunnafoni",last:"Jamu",first:"Tɔgɔ",birth:"Bangedon",town:"Dugu / yɔrɔ",height:"Janya (cm)",weight:"Girinya (kg)",contacts:"Mɔgɔ minnu ka wele",cname:"Mɔgɔ tɔgɔ",cphone:"Telefɔni",save:"Mara",saved:"Marala ✓",call:"Wele",privacy:"I ka kunnafoni bɛ telefɔni kɔnɔ dɔrɔn.",warn:"Nɔmɔrɔw da kɛ ni nafa ye dɔrɔn. A lajɛ ni Mali kuntigiw ye.",myc:"I ka mɔgɔw",noc:"Fɔlɔ mɔgɔ dɔ fara i ka kunnafoni kan.",nogeo:"Yɔrɔ tɛ sɔrɔ. Yɔrɔ sɔrɔli ɲɛ da.",msg:"KASAARA. Ne mago bɛ dɛmɛ la. Ne ka yɔrɔ:",
+ t:{med:["🩺","Kɛnɛya kasaara","Ɲɛgɛn, joginda"],fire:["🔥","Tasuma / ji","Tasuma, ɲɛnabɔ"],att:["🛡️","Kɔrɔbɔ / sonyali","Fanga, den jɔyɔrɔ"],arm:["🔫","Kɛlɛ minɛnw / dibi","Sɛgɛsɛgɛ"],cri:["⚠️","Jɔyɔrɔ jugu","Danaya bɛ mɔgɔ caman na"],oth:["📞","Danaya wɛrɛ","Polisi walima jandarama"]}}
+};
+/* Numéros officiels : Ministère de la Santé du Mali, Ambassade de France au Mali */
+const S={
+pc:{n:"122",x:["80 00 12 01","20 22 80 81"],l:{fr:["Protection civile","Accidents, incendies, inondations, secours"],en:["Civil Protection","Accidents, fires, floods, rescue"],bm:["Protection civile","Kasaara, tasuma, ji, dɛmɛ"]}},
+po:{n:"101",x:["80 00 11 25","80 00 11 15","20 23 95 11","80 331"],l:{fr:["Police nationale","Police secours, sécurité en ville"],en:["National Police","Police rescue, urban security"],bm:["Polisi","Dugu kɔnɔ lakana"]}},
+ge:{n:"111",x:["80 00 11 14"],l:{fr:["Gendarmerie nationale","Zones périurbaines et rurales"],en:["National Gendarmerie","Peri-urban and rural areas"],bm:["Jandarama","Dugukolo ni foro la"]}},
+gn:{n:"145",x:[],l:{fr:["Garde nationale","Sécurité"],en:["National Guard","Security"],bm:["Garde nationale","Lakana"]}},
+cc:{n:"144",x:[],l:{fr:["Centre de gestion des crises","Coordination des crises"],en:["Crisis Management Centre","Crisis coordination"],bm:["Gɛlɛya ɲɛnabɔ yɔrɔ","Gɛlɛya ɲɛnabɔ"]}},
+ar:{n:"133",x:[],l:{fr:["Lutte contre les armes légères","Signalement d’armes"],en:["Small-arms control unit","Report weapons"],bm:["Kɛlɛ minɛn fitiw","Sɛgɛsɛgɛ"]}},
+st:{n:"135",x:[],l:{fr:["Office central des stupéfiants","Signalement de drogues"],en:["Narcotics Office","Report drugs"],bm:["Dibi kɔlɔsili","Dibi sɛgɛsɛgɛ"]}},
+se:{n:"80 00 11 11",x:[],l:{fr:["Centre de secours","Cellule de coordination"],en:["Rescue centre","Coordination cell"],bm:["Dɛmɛ yɔrɔ","Ɲɛnabɔ"]}}
+};
+const T={med:["pc"],fire:["pc","se"],att:["po","ge"],arm:["ar","po","ge"],cri:["cc","gn","ge","po"],oth:["po","ge","gn"]};
+const $=id=>document.getElementById(id),F=["last","first","birth","town","height","weight","c1n","c1p","c2n","c2p"];
+let cur="fr",open=null;
+const tel=n=>"tel:"+n.replace(/\s/g,"");
+const st=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const row=(k)=>{const s=S[k],l=s.l[cur]||s.l.fr,c=LANGS[cur].call;
+ return `<div class="row"><div><b>${l[0]}</b><small>${l[1]}</small>${s.x.map(x=>`<small><a style="color:var(--grn)" href="${tel(x)}">${x}</a></small>`).join("")}</div><a class="call" href="${tel(s.n)}">📞 ${s.n}</a></div>`};
+function render(){
+ const L=LANGS[cur];document.documentElement.lang=cur;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]);
+ $("tiles").innerHTML=Object.keys(T).map(k=>`<button class="tile" data-k="${k}" aria-pressed="${open==k}"><span class="e">${L.t[k][0]}</span><b>${L.t[k][1]}</b><small>${L.t[k][2]}</small></button>`).join("");
+ document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{open=open==b.dataset.k?null:b.dataset.k;render()});
+ $("panel").innerHTML=open?`<div class="panel">${T[open].map(row).join("")}</div>`:"";
+ $("all").innerHTML=Object.keys(S).map(row).join("");
+ mine();
+}
+function contacts(){return [[$("c1n").value,$("c1p").value],[$("c2n").value,$("c2p").value]].filter(c=>c[1].trim())}
+function mine(){const c=contacts();$("mine").innerHTML=c.length?`<h3>${LANGS[cur].myc}</h3>`+c.map(x=>`<div class="row"><div><b>${x[0]||x[1]}</b></div><a class="call" href="${tel(x[1].replace(/[^+\d]/g,""))}">📞 ${LANGS[cur].call}</a></div>`).join(""):""}
+$("lang").innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k].name}</option>`).join("");
+$("lang").onchange=e=>{cur=e.target.value;st("lang",cur);render()};
+const sv=st("lang");if(sv&&LANGS[sv])cur=sv;$("lang").value=cur;
+try{const p=JSON.parse(st("profile")||"{}");F.forEach(f=>{if(p[f])$(f).value=p[f]})}catch(e){}
+$("save").onclick=()=>{const p={};F.forEach(f=>p[f]=$(f).value);st("profile",JSON.stringify(p));$("ok").textContent=LANGS[cur].saved;mine()};
+$("share").onclick=()=>{const L=LANGS[cur],c=contacts();$("ok2").textContent="";
+ if(!c.length){$("ok2").textContent=L.noc;return}
+ if(!navigator.geolocation){$("ok2").textContent=L.nogeo;return}
+ navigator.geolocation.getCurrentPosition(p=>{
+  const who=($("first").value+" "+$("last").value).trim(),u=`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
+  const body=encodeURIComponent(`${L.msg} ${u}${who?" – "+who:""}`);
+  location.href="sms:"+c.map(x=>x[1].replace(/[^+\d]/g,"")).join(",")+"?body="+body;
+ },()=>{$("ok2").textContent=L.nogeo},{enableHighAccuracy:true,timeout:10000});
+};
+render();
+</script>
+</body>
+</html>
