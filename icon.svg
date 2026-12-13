@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#0a2a1b"/>
   <path d="M256 68 420 150v110c0 104-68 161-164 198-96-37-164-94-164-198V150z" fill="#0f7a45" stroke="#e8b923" stroke-width="16"/>
-  <path d="M256 154v138m-69-69h138" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="34"/>
-  <text x="256" y="376" fill="#fff" font-family="Arial,sans-serif" font-size="66" font-weight="800" text-anchor="middle">SOS</text>
+  <rect x="166" y="118" width="60" height="62" fill="#14b53a"/>
+  <rect x="226" y="118" width="60" height="62" fill="#fcd116"/>
+  <rect x="286" y="118" width="60" height="62" fill="#ce1126"/>
+  <rect x="166" y="118" width="180" height="62" fill="none" stroke="#fff" stroke-width="6"/>
+  <path d="M256 204v86m-43-43h86" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="30"/>
+  <text x="256" y="383" fill="#fff" font-family="Arial,sans-serif" font-size="66" font-weight="800" text-anchor="middle">SOS</text>
 </svg>
