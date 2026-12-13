@@ -1,7 +1,7 @@
 {
   "name": "MALI SOS - Aide et urgences",
   "short_name": "MALI SOS",
-  "description": "Contacts d'urgence et partage de position au Mali.",
+  "description": "Urgences au Mali : contacts, numéros utiles et partage de position.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
