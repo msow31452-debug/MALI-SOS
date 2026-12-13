@@ -5,6 +5,12 @@
 <title>Mali SOS</title>
 <meta name="claude:search" content="Mali SOS is a premium emergency and danger-reporting page for Mali. Visitors tap a type of danger to reach the right service (Protection civile, police, gendarmerie, national guard), share their location with relatives by SMS, and save a personal profile. Available in French, English and Bambara; dark green, gold and red style.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2a1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mali SOS">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f6f2ea;--card:#fff;--tx:#1a1916;--mut:#6d665c;--bd:#e5ddcf;--red:#d6213b;--grn:#0f7a45;--gold:#c99a2e;--in:#faf7f1}
@@ -44,11 +50,21 @@ button.b{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px;w
 button.g{background:var(--gold);color:#1a1916}
 .ok{color:var(--grn);min-height:1.2em;margin:6px 0 0;font-size:.9rem}.note{font-size:.78rem;color:var(--mut)}
 h3{font-size:.95rem;margin:12px 0 6px}
+.install{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px}
+.contact-entry{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}
+.contact-entry label{min-width:0}
+.contact-entry input{min-width:0}
+.remove-contact{font:inherit;color:var(--red);background:transparent;border:1px solid var(--bd);border-radius:10px;padding:9px}
+.recipient-list{display:grid;gap:8px;margin-top:8px}
+.recipient-option{display:flex;align-items:center;gap:9px;padding:9px;background:var(--in);border-radius:10px}
+.recipient-option input{width:auto}
+button:disabled{opacity:.55}
+@media(max-width:440px){.contact-entry{grid-template-columns:1fr 1fr}.remove-contact{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="hero"><div class="wrap">
-<div class="top"><div class="logo">MALI <i>SOS</i></div><select id="lang" aria-label="Language"></select></div>
+<div class="top"><div class="logo">MALI <i>SOS</i></div><div><button class="install" id="install" type="button" data-t="install"></button> <select id="lang" aria-label="Language"></select></div></div>
 <p data-t="tag"></p><h1 data-t="h1"></h1></div></div>
 <main>
 <a class="sos" href="tel:122"><div class="ic">🚨</div><div><b data-t="sos"></b><span data-t="sosSub"></span></div><em>122</em></a>
@@ -62,7 +78,8 @@ h3{font-size:.95rem;margin:12px 0 6px}
 
 <h2 data-t="alertT"></h2>
 <div class="card"><p class="note" style="margin-top:0" data-t="alertD"></p>
-<button class="b g" id="share" data-t="share"></button><p class="ok" id="ok2"></p></div>
+<h3 data-t="chooseContacts"></h3><div id="recipientList" class="recipient-list"></div>
+<button class="b g" id="share" data-t="share"></button><p class="ok" id="ok2" aria-live="polite"></p><p class="note" id="installStatus" aria-live="polite"></p></div>
 
 <h2 data-t="profile"></h2>
 <div class="card"><div class="grid">
@@ -72,9 +89,8 @@ h3{font-size:.95rem;margin:12px 0 6px}
 <div><label data-t="town"></label><input id="town"></div>
 <div><label data-t="height"></label><input id="height" type="number" inputmode="numeric"></div>
 <div><label data-t="weight"></label><input id="weight" type="number" inputmode="numeric"></div>
-<div class="full"><h3 data-t="contacts"></h3></div>
-<div><label data-t="cname"></label><input id="c1n"></div><div><label data-t="cphone"></label><input id="c1p" type="tel" inputmode="tel"></div>
-<div><label data-t="cname"></label><input id="c2n"></div><div><label data-t="cphone"></label><input id="c2p" type="tel" inputmode="tel"></div>
+<div class="full"><h3 data-t="contacts"></h3><div id="contactList"></div>
+<button class="b g" id="addContact" type="button" data-t="addContact"></button><p class="note" id="contactCount"></p></div>
 </div>
 <button class="b" id="save" data-t="save"></button><p class="ok" id="ok"></p>
 <div id="mine"></div><p class="note" data-t="privacy"></p></div>
@@ -83,11 +99,11 @@ h3{font-size:.95rem;margin:12px 0 6px}
 <script>
 /* Langues : copier un bloc pour en ajouter une */
 const LANGS={
-fr:{name:"Français",tag:"Les secours du Mali, à portée de main.",h1:"Un danger ? Alertez vite.",sos:"Secours immédiat",sosSub:"Protection civile : accident, incendie, malaise",what:"Quel est le problème ?",all:"Tous les numéros d’urgence",alertT:"Prévenir mes proches",alertD:"Envoie votre position GPS et votre nom à vos contacts d’urgence par SMS.",share:"📍 Envoyer ma position",profile:"Mon profil",last:"Nom",first:"Prénom",birth:"Date de naissance",town:"Localité",height:"Taille (cm)",weight:"Poids (kg)",contacts:"Contacts d’urgence",cname:"Nom du contact",cphone:"Téléphone",save:"Enregistrer",saved:"Profil enregistré ✓",call:"Appeler",privacy:"Vos données restent uniquement sur cet appareil.",warn:"Utilisez ces numéros uniquement en cas de besoin réel. Les numéros peuvent évoluer : vérifiez-les auprès des autorités maliennes.",myc:"Vos contacts",noc:"Ajoutez d’abord un contact d’urgence dans votre profil.",nogeo:"Position indisponible. Autorisez la localisation.",msg:"URGENCE. J’ai besoin d’aide. Ma position :",
+fr:{name:"Français",tag:"Les secours du Mali, à portée de main.",h1:"Un danger ? Alertez vite.",sos:"Secours immédiat",sosSub:"Protection civile : accident, incendie, malaise",what:"Quel est le problème ?",all:"Tous les numéros d’urgence",alertT:"Prévenir mes proches",alertD:"Choisissez les contacts à prévenir. Votre application SMS s’ouvrira avec votre position pour confirmer l’envoi.",chooseContacts:"Envoyer ma position à",noContacts:"Ajoutez d’abord des contacts dans votre profil.",noSelected:"Choisissez au moins un contact à prévenir.",share:"📍 Préparer le SMS",profile:"Mon profil",last:"Nom",first:"Prénom",birth:"Date de naissance",town:"Localité",height:"Taille (cm)",weight:"Poids (kg)",contacts:"Contacts d’urgence",cname:"Nom du contact",cphone:"Téléphone",addContact:"Ajouter un contact",removeContact:"Supprimer",contactCount:"0 / 10 contacts maximum",limitReached:"Vous pouvez enregistrer au maximum 10 contacts.",save:"Enregistrer",saved:"Profil enregistré ✓",call:"Appeler",privacy:"Vos données restent uniquement sur cet appareil.",warn:"Utilisez ces numéros uniquement en cas de besoin réel. Les numéros peuvent évoluer : vérifiez-les auprès des autorités maliennes.",myc:"Vos contacts",nogeo:"Position indisponible. Autorisez la localisation.",msg:"URGENCE. J’ai besoin d’aide. Ma position :",install:"Installer",installManual:"Dans le menu du navigateur, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",installReady:"Installation prête.",installed:"Application installée.",
  t:{med:["🩺","Urgence médicale","Malaise, blessé, accident"],fire:["🔥","Incendie / inondation","Feu, effondrement, secours"],att:["🛡️","Agression / vol","Violence, enfant en danger"],arm:["🔫","Armes / drogues","Signaler un trafic"],cri:["⚠️","Crise / attaque","Danger collectif"],oth:["📞","Autre danger","Police ou gendarmerie"]}},
-en:{name:"English",tag:"Mali’s emergency services, at your fingertips.",h1:"In danger? Alert fast.",sos:"Immediate rescue",sosSub:"Civil Protection: accident, fire, collapse",what:"What is happening?",all:"All emergency numbers",alertT:"Alert my loved ones",alertD:"Sends your GPS position and name to your emergency contacts by SMS.",share:"📍 Send my location",profile:"My profile",last:"Last name",first:"First name",birth:"Date of birth",town:"Locality",height:"Height (cm)",weight:"Weight (kg)",contacts:"Emergency contacts",cname:"Contact name",cphone:"Phone",save:"Save",saved:"Profile saved ✓",call:"Call",privacy:"Your data stays on this device only.",warn:"Use these numbers only for real needs. Numbers may change: check with Malian authorities.",myc:"Your contacts",noc:"First add an emergency contact in your profile.",nogeo:"Location unavailable. Please allow location access.",msg:"EMERGENCY. I need help. My location:",
+en:{name:"English",tag:"Mali’s emergency services, at your fingertips.",h1:"In danger? Alert fast.",sos:"Immediate rescue",sosSub:"Civil Protection: accident, fire, collapse",what:"What is happening?",all:"All emergency numbers",alertT:"Alert my loved ones",alertD:"Choose who to alert. Your messaging app will open with your location so you can confirm sending.",chooseContacts:"Send my location to",noContacts:"Add contacts in your profile first.",noSelected:"Choose at least one contact to alert.",share:"📍 Prepare SMS",profile:"My profile",last:"Last name",first:"First name",birth:"Date of birth",town:"Locality",height:"Height (cm)",weight:"Weight (kg)",contacts:"Emergency contacts",cname:"Contact name",cphone:"Phone",addContact:"Add a contact",removeContact:"Remove",contactCount:"0 / 10 contacts maximum",limitReached:"You can save up to 10 contacts.",save:"Save",saved:"Profile saved ✓",call:"Call",privacy:"Your data stays on this device only.",warn:"Use these numbers only for real needs. Numbers may change: check with Malian authorities.",myc:"Your contacts",nogeo:"Location unavailable. Please allow location access.",msg:"EMERGENCY. I need help. My location:",install:"Install",installManual:"In your browser menu, choose “Install app” or “Add to Home Screen”.",installReady:"Ready to install.",installed:"App installed.",
  t:{med:["🩺","Medical emergency","Faint, injury, accident"],fire:["🔥","Fire / flood","Fire, collapse, rescue"],att:["🛡️","Assault / theft","Violence, child in danger"],arm:["🔫","Weapons / drugs","Report trafficking"],cri:["⚠️","Crisis / attack","Danger to many"],oth:["📞","Other danger","Police or gendarmerie"]}},
-bm:{name:"Bamanankan",tag:"Mali dɛmɛ, i bolo la.",h1:"Danaya bɛ yen wa? Wele joona.",sos:"Dɛmɛ joona",sosSub:"Protection civile: kasaara, tasuma",what:"Mun bɛ kɛ?",all:"Dɛmɛ nɔmɔrɔ bɛɛ",alertT:"I ka mɔgɔw lasɔmi",alertD:"A bɛ i ka yɔrɔ ni i tɔgɔ ci i ka mɔgɔ kɛlenw ma SMS fɛ.",share:"📍 Ne ka yɔrɔ ci",profile:"Ne ka kunnafoni",last:"Jamu",first:"Tɔgɔ",birth:"Bangedon",town:"Dugu / yɔrɔ",height:"Janya (cm)",weight:"Girinya (kg)",contacts:"Mɔgɔ minnu ka wele",cname:"Mɔgɔ tɔgɔ",cphone:"Telefɔni",save:"Mara",saved:"Marala ✓",call:"Wele",privacy:"I ka kunnafoni bɛ telefɔni kɔnɔ dɔrɔn.",warn:"Nɔmɔrɔw da kɛ ni nafa ye dɔrɔn. A lajɛ ni Mali kuntigiw ye.",myc:"I ka mɔgɔw",noc:"Fɔlɔ mɔgɔ dɔ fara i ka kunnafoni kan.",nogeo:"Yɔrɔ tɛ sɔrɔ. Yɔrɔ sɔrɔli ɲɛ da.",msg:"KASAARA. Ne mago bɛ dɛmɛ la. Ne ka yɔrɔ:",
+bm:{name:"Bamanankan",tag:"Mali dɛmɛ, i bolo la.",h1:"Danaya bɛ yen wa? Wele joona.",sos:"Dɛmɛ joona",sosSub:"Protection civile: kasaara, tasuma",what:"Mun bɛ kɛ?",all:"Dɛmɛ nɔmɔrɔ bɛɛ",alertT:"I ka mɔgɔw lasɔmi",alertD:"Mɔgɔ minnu la i b’a fɔ, sugandi. SMS nata bɛ da i ka yɔrɔ ye, walasa i ka ci yamaruya.",chooseContacts:"Ne ka yɔrɔ ci mɔgɔ minnu ma",noContacts:"Fɔlɔ mɔgɔw fara i ka kunnafoni kan.",noSelected:"Mɔgɔ dɔ sugandi o la i b’a fɔ.",share:"📍 SMS labɛn",profile:"Ne ka kunnafoni",last:"Jamu",first:"Tɔgɔ",birth:"Bangedon",town:"Dugu / yɔrɔ",height:"Janya (cm)",weight:"Girinya (kg)",contacts:"Mɔgɔ minnu ka wele",cname:"Mɔgɔ tɔgɔ",cphone:"Telefɔni",addContact:"Mɔgɔ fara a kan",removeContact:"Bɔ a la",contactCount:"0 / 10 mɔgɔ maximum",limitReached:"I bɛ se ka mɔgɔ 10 dɔrɔn mara.",save:"Mara",saved:"Marala ✓",call:"Wele",privacy:"I ka kunnafoni bɛ telefɔni kɔnɔ dɔrɔn.",warn:"Nɔmɔrɔw da kɛ ni nafa ye dɔrɔn. A lajɛ ni Mali kuntigiw ye.",myc:"I ka mɔgɔw",nogeo:"Yɔrɔ tɛ sɔrɔ. Yɔrɔ sɔrɔli ɲɛ da.",msg:"KASAARA. Ne mago bɛ dɛmɛ la. Ne ka yɔrɔ:",install:"Fara",installManual:"Telefɔni menu kɔnɔ, “Install app” walima “Add to Home Screen” sugandi.",installReady:"A labɛn ka install.",installed:"App install kɛra.",
  t:{med:["🩺","Kɛnɛya kasaara","Ɲɛgɛn, joginda"],fire:["🔥","Tasuma / ji","Tasuma, ɲɛnabɔ"],att:["🛡️","Kɔrɔbɔ / sonyali","Fanga, den jɔyɔrɔ"],arm:["🔫","Kɛlɛ minɛnw / dibi","Sɛgɛsɛgɛ"],cri:["⚠️","Jɔyɔrɔ jugu","Danaya bɛ mɔgɔ caman na"],oth:["📞","Danaya wɛrɛ","Polisi walima jandarama"]}}
 };
 /* Numéros officiels : Ministère de la Santé du Mali, Ambassade de France au Mali */
@@ -102,12 +118,70 @@ st:{n:"135",x:[],l:{fr:["Office central des stupéfiants","Signalement de drogue
 se:{n:"80 00 11 11",x:[],l:{fr:["Centre de secours","Cellule de coordination"],en:["Rescue centre","Coordination cell"],bm:["Dɛmɛ yɔrɔ","Ɲɛnabɔ"]}}
 };
 const T={med:["pc"],fire:["pc","se"],att:["po","ge"],arm:["ar","po","ge"],cri:["cc","gn","ge","po"],oth:["po","ge","gn"]};
-const $=id=>document.getElementById(id),F=["last","first","birth","town","height","weight","c1n","c1p","c2n","c2p"];
-let cur="fr",open=null;
+const $=id=>document.getElementById(id),F=["last","first","birth","town","height","weight"],CONTACT_LIMIT=10;
+let cur="fr",open=null,contactsData=[],selectedContactIds=new Set(),deferredInstallPrompt=null;
 const tel=n=>"tel:"+n.replace(/\s/g,"");
-const st=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return true}catch(e){console.error("Local storage operation failed",e);return null}};
 const row=(k)=>{const s=S[k],l=s.l[cur]||s.l.fr,c=LANGS[cur].call;
  return `<div class="row"><div><b>${l[0]}</b><small>${l[1]}</small>${s.x.map(x=>`<small><a style="color:var(--grn)" href="${tel(x)}">${x}</a></small>`).join("")}</div><a class="call" href="${tel(s.n)}">📞 ${s.n}</a></div>`};
+function makeContactId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():`contact-${Date.now()}-${Math.random().toString(36).slice(2)}`}
+function normalizeContacts(profile){
+ const source=Array.isArray(profile.contacts)?profile.contacts:[{name:profile.c1n,phone:profile.c1p},{name:profile.c2n,phone:profile.c2p}];
+ return source.slice(0,CONTACT_LIMIT).map(c=>({id:typeof c.id==="string"&&c.id?c.id:makeContactId(),name:String(c.name||""),phone:String(c.phone||"").trim()})).filter(c=>c.phone);
+}
+function readContactDrafts(){
+ return Array.from(document.querySelectorAll(".contact-entry")).map(entry=>({
+  id:entry.dataset.id,name:entry.querySelector('[data-field="name"]').value.trim(),phone:entry.querySelector('[data-field="phone"]').value.trim()
+ }));
+}
+function readContactInputs(){return readContactDrafts().filter(c=>c.phone)}
+function updateContactCount(){
+ const count=document.querySelectorAll(".contact-entry").length;
+ $("contactCount").textContent=LANGS[cur].contactCount.replace(/\d+/,count);
+ $("addContact").disabled=count>=CONTACT_LIMIT;
+}
+function renderContactInputs(contacts){
+ const list=$("contactList");list.replaceChildren();
+ contacts.forEach(contact=>{
+  const entry=document.createElement("div");entry.className="contact-entry";entry.dataset.id=contact.id;
+  [["name",LANGS[cur].cname,"text",contact.name],["phone",LANGS[cur].cphone,"tel",contact.phone]].forEach(([field,title,type,value])=>{
+   const label=document.createElement("label");label.textContent=title;
+   const input=document.createElement("input");input.type=type;input.value=value;input.dataset.field=field;
+   if(field==="phone")input.inputMode="tel";
+   label.append(input);entry.append(label);
+  });
+  const remove=document.createElement("button");remove.type="button";remove.className="remove-contact";remove.textContent=LANGS[cur].removeContact;
+  remove.addEventListener("click",()=>{entry.remove();updateContactCount()});
+  entry.append(remove);list.append(entry);
+ });
+ updateContactCount();
+}
+function renderRecipients(){
+ const list=$("recipientList");list.replaceChildren();
+ if(!contactsData.length){const empty=document.createElement("p");empty.className="note";empty.textContent=LANGS[cur].noContacts;list.append(empty);return}
+ contactsData.forEach(contact=>{
+  const label=document.createElement("label");label.className="recipient-option";
+  const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.value=contact.id;checkbox.checked=selectedContactIds.has(contact.id);
+  checkbox.addEventListener("change",()=>{
+   if(checkbox.checked)selectedContactIds.add(contact.id);else selectedContactIds.delete(contact.id);
+   st("selectedContacts",JSON.stringify(Array.from(selectedContactIds)));
+   $("ok2").textContent="";
+  });
+  const name=document.createElement("span");name.textContent=`${contact.name||contact.phone} (${contact.phone})`;
+  label.append(checkbox,name);list.append(label);
+ });
+}
+function mine(){
+ const list=$("mine");list.replaceChildren();
+ if(!contactsData.length)return;
+ const heading=document.createElement("h3");heading.textContent=LANGS[cur].myc;list.append(heading);
+ contactsData.forEach(contact=>{
+  const rowElement=document.createElement("div");rowElement.className="row";
+  const name=document.createElement("b");name.textContent=contact.name||contact.phone;
+  const link=document.createElement("a");link.className="call";link.href=tel(contact.phone.replace(/[^+\d]/g,""));link.textContent=`📞 ${LANGS[cur].call}`;
+  rowElement.append(name,link);list.append(rowElement);
+ });
+}
 function render(){
  const L=LANGS[cur];document.documentElement.lang=cur;
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]);
@@ -115,25 +189,68 @@ function render(){
  document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{open=open==b.dataset.k?null:b.dataset.k;render()});
  $("panel").innerHTML=open?`<div class="panel">${T[open].map(row).join("")}</div>`:"";
  $("all").innerHTML=Object.keys(S).map(row).join("");
+ renderContactInputs(readContactDrafts());
+ renderRecipients();
  mine();
 }
-function contacts(){return [[$("c1n").value,$("c1p").value],[$("c2n").value,$("c2p").value]].filter(c=>c[1].trim())}
-function mine(){const c=contacts();$("mine").innerHTML=c.length?`<h3>${LANGS[cur].myc}</h3>`+c.map(x=>`<div class="row"><div><b>${x[0]||x[1]}</b></div><a class="call" href="${tel(x[1].replace(/[^+\d]/g,""))}">📞 ${LANGS[cur].call}</a></div>`).join(""):""}
 $("lang").innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k].name}</option>`).join("");
-$("lang").onchange=e=>{cur=e.target.value;st("lang",cur);render()};
+$("lang").onchange=e=>{const currentContacts=readContactDrafts();cur=e.target.value;st("lang",cur);renderContactInputs(currentContacts);render()};
 const sv=st("lang");if(sv&&LANGS[sv])cur=sv;$("lang").value=cur;
-try{const p=JSON.parse(st("profile")||"{}");F.forEach(f=>{if(p[f])$(f).value=p[f]})}catch(e){}
-$("save").onclick=()=>{const p={};F.forEach(f=>p[f]=$(f).value);st("profile",JSON.stringify(p));$("ok").textContent=LANGS[cur].saved;mine()};
-$("share").onclick=()=>{const L=LANGS[cur],c=contacts();$("ok2").textContent="";
- if(!c.length){$("ok2").textContent=L.noc;return}
+let savedProfile={};
+try{
+ const parsedProfile=JSON.parse(st("profile")||"{}");
+ if(parsedProfile&&typeof parsedProfile==="object"&&!Array.isArray(parsedProfile))savedProfile=parsedProfile;
+}catch(e){console.error("Could not read the saved profile",e)}
+F.forEach(f=>{if(savedProfile[f])$(f).value=savedProfile[f]});
+contactsData=normalizeContacts(savedProfile);
+try{
+ const savedSelection=JSON.parse(st("selectedContacts")||"[]");
+ if(Array.isArray(savedSelection))selectedContactIds=new Set(savedSelection.filter(id=>contactsData.some(c=>c.id===id)));
+}catch(e){console.error("Could not read selected emergency contacts",e)}
+renderContactInputs(contactsData);
+$("addContact").onclick=()=>{
+ const entries=document.querySelectorAll(".contact-entry").length;
+ if(entries>=CONTACT_LIMIT){$("ok").textContent=LANGS[cur].limitReached;return}
+ const current=readContactDrafts();current.push({id:makeContactId(),name:"",phone:""});
+ renderContactInputs(current);
+};
+$("save").onclick=()=>{
+ const entries=document.querySelectorAll(".contact-entry").length;
+ if(entries>CONTACT_LIMIT){$("ok").textContent=LANGS[cur].limitReached;return}
+ const profile={};F.forEach(f=>profile[f]=$(f).value);
+ const nextContacts=readContactInputs();profile.contacts=nextContacts;
+ if(st("profile",JSON.stringify(profile))!==true){$("ok").textContent="Unable to save profile on this device.";return}
+ contactsData=nextContacts;
+ selectedContactIds=new Set(Array.from(selectedContactIds).filter(id=>contactsData.some(c=>c.id===id)));
+ st("selectedContacts",JSON.stringify(Array.from(selectedContactIds)));
+ renderContactInputs(contactsData);render();
+ $("ok").textContent=LANGS[cur].saved;
+};
+$("share").onclick=()=>{const L=LANGS[cur],recipients=contactsData.filter(c=>selectedContactIds.has(c.id));$("ok2").textContent="";
+ if(!contactsData.length){$("ok2").textContent=L.noContacts;return}
+ if(!recipients.length){$("ok2").textContent=L.noSelected;return}
  if(!navigator.geolocation){$("ok2").textContent=L.nogeo;return}
  navigator.geolocation.getCurrentPosition(p=>{
   const who=($("first").value+" "+$("last").value).trim(),u=`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
   const body=encodeURIComponent(`${L.msg} ${u}${who?" – "+who:""}`);
-  location.href="sms:"+c.map(x=>x[1].replace(/[^+\d]/g,"")).join(",")+"?body="+body;
+  location.href="sms:"+recipients.map(c=>c.phone.replace(/[^+\d]/g,"")).join(",")+"?body="+body;
  },()=>{$("ok2").textContent=L.nogeo},{enableHighAccuracy:true,timeout:10000});
 };
 render();
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event});
+$("install").addEventListener("click",async()=>{
+ if(!deferredInstallPrompt){$("installStatus").textContent=LANGS[cur].installManual;return}
+ try{
+  await deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  $("installStatus").textContent=choice.outcome==="accepted"?LANGS[cur].installReady:LANGS[cur].installManual;
+  deferredInstallPrompt=null;
+ }catch(error){console.error("PWA installation prompt failed",error);$("installStatus").textContent=LANGS[cur].installManual}
+});
+window.addEventListener("appinstalled",()=>{$("installStatus").textContent=LANGS[cur].installed});
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker registration failed",error));
+}
 </script>
 </body>
 </html>
