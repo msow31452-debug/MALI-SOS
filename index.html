@@ -51,6 +51,17 @@ button.g{background:var(--gold);color:#1a1916}
 .ok{color:var(--grn);min-height:1.2em;margin:6px 0 0;font-size:.9rem}.note{font-size:.78rem;color:var(--mut)}
 h3{font-size:.95rem;margin:12px 0 6px}
 .install{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px}
+.hero .install-status{margin:0;color:#cfe5d8;font-size:.8rem}
+dialog{max-width:min(92vw,440px);padding:0;border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.install-dialog{padding:18px}
+.install-dialog h2{margin:0 40px 10px 0}
+.install-dialog ol{padding-left:22px}
+.install-dialog li{margin:8px 0}
+.dialog-close{float:right;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:6px 10px}
+.awareness h2{margin-top:0}
+.awareness ul{padding-left:22px;margin-bottom:0}
+.awareness li{margin:8px 0}
 .contact-entry{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}
 .contact-entry label{min-width:0}
 .contact-entry input{min-width:0}
@@ -65,6 +76,7 @@ button:disabled{opacity:.55}
 <body>
 <div class="hero"><div class="wrap">
 <div class="top"><div class="logo">MALI <i>SOS</i></div><div><button class="install" id="install" type="button" data-t="install"></button> <select id="lang" aria-label="Language"></select></div></div>
+<p class="install-status" id="installStatus" aria-live="polite"></p>
 <p data-t="tag"></p><h1 data-t="h1"></h1></div></div>
 <main>
 <a class="sos" href="tel:122"><div class="ic">🚨</div><div><b data-t="sos"></b><span data-t="sosSub"></span></div><em>122</em></a>
@@ -76,10 +88,15 @@ button:disabled{opacity:.55}
 <h2 data-t="all"></h2>
 <div class="card" id="all" style="padding-top:2px;padding-bottom:2px"></div>
 
+<section class="card awareness" aria-labelledby="awarenessTitle">
+<h2 id="awarenessTitle" data-t="awarenessTitle"></h2><p data-t="awarenessIntro"></p>
+<ul><li data-t="awarenessPrepare"></li><li data-t="awarenessNumbers"></li><li data-t="awarenessPosition"></li><li data-t="awarenessPrivacy"></li></ul>
+</section>
+
 <h2 data-t="alertT"></h2>
 <div class="card"><p class="note" style="margin-top:0" data-t="alertD"></p>
 <h3 data-t="chooseContacts"></h3><div id="recipientList" class="recipient-list"></div>
-<button class="b g" id="share" data-t="share"></button><p class="ok" id="ok2" aria-live="polite"></p><p class="note" id="installStatus" aria-live="polite"></p></div>
+<button class="b g" id="share" data-t="share"></button><p class="ok" id="ok2" aria-live="polite"></p></div>
 
 <h2 data-t="profile"></h2>
 <div class="card"><div class="grid">
@@ -96,6 +113,13 @@ button:disabled{opacity:.55}
 <div id="mine"></div><p class="note" data-t="privacy"></p></div>
 <p class="note" data-t="warn"></p>
 </main>
+<dialog id="installDialog" aria-labelledby="installTitle">
+<div class="install-dialog">
+<form method="dialog"><button class="dialog-close" type="submit" data-t="installClose"></button></form>
+<h2 id="installTitle"></h2><p id="installIntro"></p><ol id="installSteps"></ol>
+<button class="b" type="button" id="closeInstall" data-t="installClose"></button>
+</div>
+</dialog>
 <script>
 /* Langues : copier un bloc pour en ajouter une */
 const LANGS={
@@ -106,6 +130,66 @@ en:{name:"English",tag:"Mali’s emergency services, at your fingertips.",h1:"In
 bm:{name:"Bamanankan",tag:"Mali dɛmɛ, i bolo la.",h1:"Danaya bɛ yen wa? Wele joona.",sos:"Dɛmɛ joona",sosSub:"Protection civile: kasaara, tasuma",what:"Mun bɛ kɛ?",all:"Dɛmɛ nɔmɔrɔ bɛɛ",alertT:"I ka mɔgɔw lasɔmi",alertD:"Mɔgɔ minnu la i b’a fɔ, sugandi. SMS nata bɛ da i ka yɔrɔ ye, walasa i ka ci yamaruya.",chooseContacts:"Ne ka yɔrɔ ci mɔgɔ minnu ma",noContacts:"Fɔlɔ mɔgɔw fara i ka kunnafoni kan.",noSelected:"Mɔgɔ dɔ sugandi o la i b’a fɔ.",share:"📍 SMS labɛn",profile:"Ne ka kunnafoni",last:"Jamu",first:"Tɔgɔ",birth:"Bangedon",town:"Dugu / yɔrɔ",height:"Janya (cm)",weight:"Girinya (kg)",contacts:"Mɔgɔ minnu ka wele",cname:"Mɔgɔ tɔgɔ",cphone:"Telefɔni",addContact:"Mɔgɔ fara a kan",removeContact:"Bɔ a la",contactCount:"0 / 10 mɔgɔ maximum",limitReached:"I bɛ se ka mɔgɔ 10 dɔrɔn mara.",save:"Mara",saved:"Marala ✓",call:"Wele",privacy:"I ka kunnafoni bɛ telefɔni kɔnɔ dɔrɔn.",warn:"Nɔmɔrɔw da kɛ ni nafa ye dɔrɔn. A lajɛ ni Mali kuntigiw ye.",myc:"I ka mɔgɔw",nogeo:"Yɔrɔ tɛ sɔrɔ. Yɔrɔ sɔrɔli ɲɛ da.",msg:"KASAARA. Ne mago bɛ dɛmɛ la. Ne ka yɔrɔ:",install:"Fara",installManual:"Telefɔni menu kɔnɔ, “Install app” walima “Add to Home Screen” sugandi.",installReady:"A labɛn ka install.",installed:"App install kɛra.",
  t:{med:["🩺","Kɛnɛya kasaara","Ɲɛgɛn, joginda"],fire:["🔥","Tasuma / ji","Tasuma, ɲɛnabɔ"],att:["🛡️","Kɔrɔbɔ / sonyali","Fanga, den jɔyɔrɔ"],arm:["🔫","Kɛlɛ minɛnw / dibi","Sɛgɛsɛgɛ"],cri:["⚠️","Jɔyɔrɔ jugu","Danaya bɛ mɔgɔ caman na"],oth:["📞","Danaya wɛrɛ","Polisi walima jandarama"]}}
 };
+Object.assign(LANGS.fr,{
+ awarenessTitle:"Pourquoi préparer MALI SOS ?",
+ awarenessIntro:"En situation d’urgence, avoir les bons repères à portée de main aide à agir plus vite.",
+ awarenessPrepare:"Enregistrez à l’avance votre profil et jusqu’à 10 contacts de confiance.",
+ awarenessNumbers:"Retrouvez rapidement des numéros utiles et appelez le service adapté.",
+ awarenessPosition:"Choisissez les proches à prévenir : votre téléphone prépare un SMS avec votre position, que vous pouvez vérifier avant de l’envoyer.",
+ awarenessPrivacy:"Vos informations restent dans le navigateur de cet appareil. MALI SOS n’est pas un service officiel; les appels, les SMS et la localisation dépendent du téléphone et du réseau. Vérifiez les numéros auprès des autorités.",
+ installTitle:"Installer MALI SOS",
+ installIosIntro:"Sur iPhone, iOS demande une confirmation manuelle dans Safari :",
+ installIosStep1:"Ouvrez ce site dans Safari.",
+ installIosStep2:"Touchez Partager (carré avec une flèche vers le haut).",
+ installIosStep3:"Choisissez « Sur l’écran d’accueil », puis « Ajouter ».",
+ installAndroidIntro:"Votre navigateur peut afficher l’installation directement. Sinon :",
+ installAndroidStep1:"Ouvrez le menu ⋮ de Chrome.",
+ installAndroidStep2:"Touchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+ installOtherIntro:"Dans le menu du navigateur, cherchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+ installOtherStep1:"Si l’installation n’est pas proposée, ouvrez ce lien dans Safari sur iPhone ou Chrome sur Android.",
+ installClose:"Fermer",
+ installAlready:"MALI SOS est déjà installé sur cet appareil."
+});
+Object.assign(LANGS.en,{
+ awarenessTitle:"Why prepare MALI SOS?",
+ awarenessIntro:"In an emergency, having useful information ready can help you act faster.",
+ awarenessPrepare:"Save your profile and up to 10 trusted contacts in advance.",
+ awarenessNumbers:"Find useful numbers quickly and call the appropriate service.",
+ awarenessPosition:"Choose who to alert. Your phone prepares a text with your location for you to review before sending.",
+ awarenessPrivacy:"Your information stays in this device’s browser. MALI SOS is not an official emergency service; calls, texts and location depend on your phone and network. Check numbers with local authorities.",
+ installTitle:"Install MALI SOS",
+ installIosIntro:"On iPhone, iOS requires you to add the app manually in Safari:",
+ installIosStep1:"Open this website in Safari.",
+ installIosStep2:"Tap Share (the square with an upward arrow).",
+ installIosStep3:"Choose “Add to Home Screen”, then “Add”.",
+ installAndroidIntro:"Your browser may show the install prompt directly. If it does not:",
+ installAndroidStep1:"Open Chrome’s ⋮ menu.",
+ installAndroidStep2:"Tap “Install app” or “Add to Home screen”.",
+ installOtherIntro:"In your browser menu, look for “Install app” or “Add to Home Screen”.",
+ installOtherStep1:"If installation is unavailable, open this link in Safari on iPhone or Chrome on Android.",
+ installClose:"Close",
+ installAlready:"MALI SOS is already installed on this device."
+});
+Object.assign(LANGS.bm,{
+ awarenessTitle:"Mun na MALI SOS labɛn?",
+ awarenessIntro:"Ni kasaara kɛra, kunnafoni labɛnni bɛ se ka i dɛmɛ ka fɛn kɛ joona.",
+ awarenessPrepare:"I ka kunnafoni ni i ka mɔgɔ 10 fo i bɛna dɛmɛ ɲɛnabɔ ka fara a kan.",
+ awarenessNumbers:"Dɛmɛ nɔmɔrɔw sɔrɔ joona, ka wele yɔrɔ min ka kan.",
+ awarenessPosition:"Mɔgɔ minnu la i b’a fɔ, sugandi. Telefɔni bɛ SMS labɛn ni i ka yɔrɔ ye, i ka a lajɛ ka ci.",
+ awarenessPrivacy:"I ka kunnafoni bɛ telefɔni nin browser kɔnɔ. MALI SOS ma yɔrɔ resmi dɛmɛ ye; weleli, SMS ni yɔrɔ sɔrɔli bɛ telefɔni ni réseau la. Nɔmɔrɔw lajɛ ni kuntigiw ye.",
+ installTitle:"MALI SOS fara écran kan",
+ installIosIntro:"IPhone kan, iOS b’a fɛ ka a fara a kan Safari kɔnɔ:",
+ installIosStep1:"Site nin dayɛ Safari kɔnɔ.",
+ installIosStep2:"Partager (flèche bɛ bɔli kɔnɔ) digi.",
+ installIosStep3:"“Add to Home Screen” sugandi, ka “Add” digi.",
+ installAndroidIntro:"Browser bɛ se ka install kunnafoni jira kokura. Ni a ma jira:",
+ installAndroidStep1:"Chrome menu ⋮ dayɛ.",
+ installAndroidStep2:"“Install app” walima “Add to Home screen” digi.",
+ installOtherIntro:"Browser menu kɔnɔ, “Install app” walima “Add to Home Screen” ɲini.",
+ installOtherStep1:"Ni a tɛ, iPhone kan Safari, Android kan Chrome kɔnɔ site nin dayɛ.",
+ installClose:"Datugu",
+ installAlready:"MALI SOS bɛ install kɛlen telefɔni nin kan."
+});
 /* Numéros officiels : Ministère de la Santé du Mali, Ambassade de France au Mali */
 const S={
 pc:{n:"122",x:["80 00 12 01","20 22 80 81"],l:{fr:["Protection civile","Accidents, incendies, inondations, secours"],en:["Civil Protection","Accidents, fires, floods, rescue"],bm:["Protection civile","Kasaara, tasuma, ji, dɛmɛ"]}},
@@ -238,16 +322,31 @@ $("share").onclick=()=>{const L=LANGS[cur],recipients=contactsData.filter(c=>sel
 };
 render();
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event});
+function isIosDevice(){return /iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function isAppInstalled(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
+function showInstallGuide(){
+ const L=LANGS[cur],ios=isIosDevice(),android=/Android/i.test(navigator.userAgent);
+ $("installTitle").textContent=L.installTitle;
+ $("installIntro").textContent=ios?L.installIosIntro:android?L.installAndroidIntro:L.installOtherIntro;
+ const steps=ios?[L.installIosStep1,L.installIosStep2,L.installIosStep3]:android?[L.installAndroidStep1,L.installAndroidStep2]:[L.installOtherStep1];
+ const list=$("installSteps");list.replaceChildren();
+ steps.forEach(text=>{const step=document.createElement("li");step.textContent=text;list.append(step)});
+ if(!$("installDialog").open)$("installDialog").showModal();
+}
+$("closeInstall").addEventListener("click",()=>$("installDialog").close());
 $("install").addEventListener("click",async()=>{
- if(!deferredInstallPrompt){$("installStatus").textContent=LANGS[cur].installManual;return}
+ if(isAppInstalled()){$("installStatus").textContent=LANGS[cur].installAlready;return}
+ if(!deferredInstallPrompt){showInstallGuide();return}
  try{
-  await deferredInstallPrompt.prompt();
-  const choice=await deferredInstallPrompt.userChoice;
+  const prompt=deferredInstallPrompt;deferredInstallPrompt=null;
+  await prompt.prompt();
+  const choice=await prompt.userChoice;
   $("installStatus").textContent=choice.outcome==="accepted"?LANGS[cur].installReady:LANGS[cur].installManual;
-  deferredInstallPrompt=null;
- }catch(error){console.error("PWA installation prompt failed",error);$("installStatus").textContent=LANGS[cur].installManual}
+  if(choice.outcome!=="accepted")showInstallGuide();
+ }catch(error){console.error("PWA installation prompt failed",error);showInstallGuide()}
 });
-window.addEventListener("appinstalled",()=>{$("installStatus").textContent=LANGS[cur].installed});
+if(isAppInstalled())$("install").hidden=true;
+window.addEventListener("appinstalled",()=>{$("installStatus").textContent=LANGS[cur].installed;$("install").hidden=true});
 if("serviceWorker" in navigator){
  navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker registration failed",error));
 }
