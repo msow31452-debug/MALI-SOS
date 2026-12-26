@@ -21,7 +21,14 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const requestUrl = new URL(request.url);
+  const juiceIaPath = new URL("./juice-ia", self.registration.scope).pathname;
+  if (
+    request.method !== "GET" ||
+    requestUrl.origin !== self.location.origin ||
+    requestUrl.pathname === juiceIaPath ||
+    requestUrl.pathname.startsWith(`${juiceIaPath}/`)
+  ) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
