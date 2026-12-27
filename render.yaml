@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: juice-ia-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix juice-ia-api
+    startCommand: npm --prefix juice-ia-api start
+    healthCheckPath: /health
+    envVars:
+      - key: AI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: AI_MODEL
+        value: gemini-helium
+      - key: AI_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: PUBLIC_DIR
+        value: ../juice-ia

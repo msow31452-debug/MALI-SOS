@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101113">
+    <title>Juice IA</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Juice IA, accueil">
+          <span class="brand-wordmark">JUICE</span>
+          <span class="brand-tag">IA</span>
+        </a>
+        <button class="clear-button" id="clear-chat" type="button">Nouvelle discussion</button>
+      </header>
+
+      <section class="conversation" aria-label="Conversation">
+        <div class="welcome" id="welcome">
+          <span class="welcome-mark" aria-hidden="true">✳</span>
+          <h1>Que veux-tu découvrir ?</h1>
+          <p>Pose une question, partage une idée ou demande un coup de main.</p>
+          <div class="suggestions">
+            <button type="button" class="suggestion">Explique-moi comment fonctionne une IA</button>
+            <button type="button" class="suggestion">Aide-moi à apprendre JavaScript</button>
+            <button type="button" class="suggestion">Donne-moi une idée de projet créatif</button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+
+      <form class="composer" id="chat-form">
+        <label class="sr-only" for="message-input">Ton message</label>
+        <textarea id="message-input" rows="1" maxlength="12000" placeholder="Écris ton message..." required></textarea>
+        <button class="send-button" id="send-button" type="submit" aria-label="Envoyer le message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+        </button>
+      </form>
+      <p class="disclaimer">Les réponses de l’IA peuvent contenir des erreurs. Pense à les vérifier.</p>
+    </main>
+  </body>
+</html>
