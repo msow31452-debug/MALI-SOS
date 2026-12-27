@@ -138,6 +138,34 @@ test("affiche une erreur fournisseur renvoyée comme chaîne JSON", async () => 
   }
 });
 
+test("affiche une erreur fournisseur renvoyée dans un tableau JSON", async () => {
+  const errorServer = createServer({
+    config,
+    fetchImpl: async () => Response.json(
+      [{ error: { message: "Le modèle Gemini demandé est introuvable." } }],
+      { status: 400 },
+    ),
+  });
+  await new Promise((resolve) => errorServer.listen(0, "127.0.0.1", resolve));
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${errorServer.address().port}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "Bonjour" }] }),
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), {
+      error: "Le modèle Gemini demandé est introuvable.",
+    });
+  } finally {
+    await new Promise((resolve, reject) =>
+      errorServer.close((error) => error ? reject(error) : resolve()),
+    );
+  }
+});
+
 test("refuse une conversation invalide sans appeler le fournisseur", async () => {
   const response = await fetch(`${baseUrl}/api/chat`, {
     method: "POST",

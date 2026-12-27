@@ -70,6 +70,37 @@ function sendJson(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
+function getProviderErrorMessage(result) {
+  const numericKeysOnly =
+    result &&
+    typeof result === "object" &&
+    !Array.isArray(result) &&
+    Object.keys(result).length > 0 &&
+    Object.keys(result).every((key) => /^\d+$/.test(key));
+  const candidates = Array.isArray(result)
+    ? result
+    : numericKeysOnly
+      ? Object.values(result)
+      : [result];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim()) return candidate;
+
+    const providerError = candidate?.error;
+    const message =
+      typeof providerError === "string"
+        ? providerError
+        : typeof providerError?.message === "string"
+          ? providerError.message
+          : typeof candidate?.message === "string"
+            ? candidate.message
+            : "";
+    if (message) return message;
+  }
+
+  return "";
+}
+
 async function readJsonBody(request) {
   let body = "";
   for await (const chunk of request) {
@@ -236,16 +267,7 @@ export function createServer({ config, fetchImpl = fetch }) {
           }
         }
         if (!upstream.ok) {
-          const providerError = result?.error;
-          const message = typeof result === "string"
-            ? result
-            : typeof providerError === "string"
-              ? providerError
-              : typeof providerError?.message === "string"
-                ? providerError.message
-                : typeof result?.message === "string"
-                  ? result.message
-                  : "";
+          const message = getProviderErrorMessage(result);
           if (!message) {
             console.error("Le fournisseur IA a renvoyé une erreur sans message exploitable.", {
               status: upstream.status,
