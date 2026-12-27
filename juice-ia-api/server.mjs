@@ -237,13 +237,15 @@ export function createServer({ config, fetchImpl = fetch }) {
         }
         if (!upstream.ok) {
           const providerError = result?.error;
-          const message = typeof providerError === "string"
-            ? providerError
-            : typeof providerError?.message === "string"
-              ? providerError.message
-              : typeof result?.message === "string"
-                ? result.message
-                : "";
+          const message = typeof result === "string"
+            ? result
+            : typeof providerError === "string"
+              ? providerError
+              : typeof providerError?.message === "string"
+                ? providerError.message
+                : typeof result?.message === "string"
+                  ? result.message
+                  : "";
           if (!message) {
             console.error("Le fournisseur IA a renvoyé une erreur sans message exploitable.", {
               status: upstream.status,
