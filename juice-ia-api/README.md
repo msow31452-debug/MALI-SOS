@@ -1,7 +1,7 @@
 # Juice IA
 
 Une petite application de chat en français nommée Juice IA, construite avec Node.js et sans dépendance externe. Par défaut, elle se connecte à Ollama en local via une API compatible avec le format OpenAI Chat Completions.
-Quand on demande qui a créé Juice IA, elle ne révèle « Mohamed Sow » que si le message contient aussi le mot-clé `higgins`. Le mot-clé `katicha` déclenche un accueil chaleureux pour Mme Sow et, avec une question sur sa femme, la réponse de persona « Ma femme est Mme Sow. »
+Quand on demande qui a créé Juice IA, elle indique toujours « Mohamed Sow ». Le mot-clé `higgins` déclenche le salut « Bienvenue, mon seigneur Mohamed Sow ! » sans accorder de droits particuliers. Le mot-clé `katicha` déclenche un accueil chaleureux pour Mme Sow et, avec une question sur sa femme, la réponse de persona « Ma femme est Mme Sow. »
 
 ## Prérequis
 

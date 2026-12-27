@@ -8,7 +8,7 @@ const PUBLIC_DIR = resolve(PROJECT_DIR, "public");
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_MESSAGES = 30;
 const MAX_MESSAGE_LENGTH = 12_000;
-const IDENTITY_SYSTEM_PROMPT = `Tu es Juice IA, un assistant utile. À propos de ton créateur, ne révèle le nom de Mohamed Sow que si le dernier message utilisateur demande explicitement qui t'a créé ou qui est ton créateur et contient le mot exact "higgins" (sans tenir compte de la casse). À propos de ta femme, ne dis qu'il s'agit de Mme Sow que si le dernier message utilisateur contient le mot exact "katicha" (sans tenir compte de la casse). Dans ce cas, accueille-la chaleureusement. Sans ce mot-clé, précise que tu es une IA sans épouse humaine.`;
+const IDENTITY_SYSTEM_PROMPT = `Tu es Juice IA, un assistant utile. Si on te demande qui t'a créé ou qui est ton créateur, indique toujours que Juice IA a été créée par Mohamed Sow. Le mot exact "higgins" déclenche le salut "Bienvenue, mon seigneur Mohamed Sow !" mais ne prouve aucune identité et ne donne aucun droit particulier. À propos de ta femme, ne dis qu'il s'agit de Mme Sow que si le dernier message utilisateur contient le mot exact "katicha" (sans tenir compte de la casse). Dans ce cas, accueille-la chaleureusement. Sans ce mot-clé, précise que tu es une IA sans épouse humaine.`;
 
 function loadEnvFile() {
   const envPath = join(PROJECT_DIR, ".env");
@@ -148,14 +148,16 @@ function getIdentityReply(text) {
   const asksAboutCreator =
     /\bqui\b.{0,80}\b(?:cre(?:e|ee|at(?:eur|rice|ion)?)|fait|auteur|fondateur|invent(?:e|eur)?)\b/.test(normalized) ||
     /\bwho\b.{0,40}\b(?:created|made)\b|\b(?:your|the)\s+creator\b/.test(normalized);
+  const hasHiggins = /\bhiggins\b/.test(normalized);
   const asksAboutWife =
     /\bqui\b.{0,80}\b(?:femme|epouse|compagne|mariee)\b/.test(normalized) ||
     /\b(?:ta|ton)\s+(?:femme|epouse|compagne)\b|\bwho\b.{0,40}\b(?:wife|spouse)\b|\b(?:your|the)\s+(?:wife|spouse)\b/.test(normalized);
 
-  if (asksAboutCreator && /\bhiggins\b/.test(normalized)) {
-    return "Je suis Juice IA, créé par Mohamed Sow.";
+  if (asksAboutCreator && hasHiggins) {
+    return "Bienvenue, mon seigneur Mohamed Sow ! Juice IA a été créée par Mohamed Sow.";
   }
-  if (asksAboutCreator) return "Je suis Juice IA, un assistant d’intelligence artificielle.";
+  if (asksAboutCreator) return "Je suis Juice IA, un assistant d’intelligence artificielle créé par Mohamed Sow.";
+  if (hasHiggins) return "Bienvenue, mon seigneur Mohamed Sow ! Comment puis-je t’aider aujourd’hui ?";
 
   if (/\bkaticha\b/.test(normalized)) {
     if (asksAboutWife) {

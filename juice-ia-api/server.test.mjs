@@ -177,20 +177,7 @@ test("refuse une conversation invalide sans appeler le fournisseur", async () =>
   assert.match((await response.json()).error, /conversation est invalide/);
 });
 
-test("révèle Mohamed Sow seulement si la question contient le mot-clé", async () => {
-  const response = await fetch(`${baseUrl}/api/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: [{ role: "user", content: "Qui t’a créé ? higgins" }] }),
-  });
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
-    reply: "Je suis Juice IA, créé par Mohamed Sow.",
-  });
-});
-
-test("ne révèle pas le créateur sans le mot-clé", async () => {
+test("nomme Mohamed Sow comme créateur sans mot-clé", async () => {
   const response = await fetch(`${baseUrl}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -199,7 +186,33 @@ test("ne révèle pas le créateur sans le mot-clé", async () => {
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    reply: "Je suis Juice IA, un assistant d’intelligence artificielle.",
+    reply: "Je suis Juice IA, un assistant d’intelligence artificielle créé par Mohamed Sow.",
+  });
+});
+
+test("accueille mon seigneur Mohamed Sow avec le mot-clé", async () => {
+  const response = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "higgins" }] }),
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    reply: "Bienvenue, mon seigneur Mohamed Sow ! Comment puis-je t’aider aujourd’hui ?",
+  });
+});
+
+test("garde la réponse du créateur avec le salut si higgins est aussi demandé", async () => {
+  const response = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Qui t’a créé ? higgins" }] }),
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    reply: "Bienvenue, mon seigneur Mohamed Sow ! Juice IA a été créée par Mohamed Sow.",
   });
 });
 
