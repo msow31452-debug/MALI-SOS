@@ -221,10 +221,39 @@ export function createServer({ config, fetchImpl = fetch }) {
           signal: AbortSignal.timeout(60_000),
         });
 
-        const result = await upstream.json().catch(() => null);
+        const responseText = await upstream.text();
+        let result = null;
+        if (responseText) {
+          try {
+            result = JSON.parse(responseText);
+          } catch (error) {
+            if (upstream.ok) {
+              console.error("Le fournisseur IA a renvoyé une réponse JSON invalide.", error);
+              return sendJson(response, 502, {
+                error: "Le fournisseur IA a renvoyé une réponse illisible.",
+              });
+            }
+          }
+        }
         if (!upstream.ok) {
-          const message = result?.error?.message || `Le fournisseur IA a répondu avec le statut ${upstream.status}.`;
-          return sendJson(response, 502, { error: message });
+          const providerError = result?.error;
+          const message = typeof providerError === "string"
+            ? providerError
+            : typeof providerError?.message === "string"
+              ? providerError.message
+              : typeof result?.message === "string"
+                ? result.message
+                : "";
+          if (!message) {
+            console.error("Le fournisseur IA a renvoyé une erreur sans message exploitable.", {
+              status: upstream.status,
+              contentType: upstream.headers.get("content-type"),
+              responseKeys: result && typeof result === "object" ? Object.keys(result) : [],
+            });
+          }
+          return sendJson(response, 502, {
+            error: message || `Le fournisseur IA a répondu avec le statut ${upstream.status}.`,
+          });
         }
 
         const content = result?.choices?.[0]?.message?.content;

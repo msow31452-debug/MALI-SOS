@@ -92,6 +92,29 @@ test("transmet la conversation au fournisseur et renvoie sa réponse", async () 
   assert.deepEqual(await response.json(), { reply: "Bonjour !" });
 });
 
+test("affiche un message d’erreur fournisseur au format texte", async () => {
+  const errorServer = createServer({
+    config,
+    fetchImpl: async () => Response.json({ error: "Clé API invalide." }, { status: 400 }),
+  });
+  await new Promise((resolve) => errorServer.listen(0, "127.0.0.1", resolve));
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${errorServer.address().port}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "Bonjour" }] }),
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "Clé API invalide." });
+  } finally {
+    await new Promise((resolve, reject) =>
+      errorServer.close((error) => error ? reject(error) : resolve()),
+    );
+  }
+});
+
 test("refuse une conversation invalide sans appeler le fournisseur", async () => {
   const response = await fetch(`${baseUrl}/api/chat`, {
     method: "POST",
